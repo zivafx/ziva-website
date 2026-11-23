@@ -25,16 +25,16 @@
     Developer: ZivaApps<br>
     Contact: <a href="mailto:contact@zivaapps.online">contact@zivaapps.online</a><br>
     Website: <a href="https://zivaapps.online">https://zivaapps.online</a><br>
-    Effective date: 16 November 2026
+    Effective date: 23 November 2026
   </div>
 
   <h2>1. Guest mode collects nothing; accounts are optional</h2>
   <p>Ziva Backtesting opens in <strong>guest mode</strong>. As a guest you can look around the app freely, and <strong>nothing about you is collected</strong> — no name, no email, nothing.</p>
-  <p>If you want to do real work in the app (create sessions, use the drawing tools, place practice trades, save notes), the app asks you to <strong>sign in with Google</strong>. Signing in is handled by <strong>Google Sign-In / Firebase Authentication</strong>. Through it we receive only the basic account details needed to run your account:</p>
+  <p>If you want to do real work in the app (create sessions, use the drawing tools, place practice trades, save notes, use Community), the app asks you to <strong>create an account</strong> — either <strong>with Google</strong>, or <strong>with an email address and a password</strong>. Sign-in is handled by <strong>Firebase Authentication</strong> (Google). Through it we receive only the basic account details needed to run your account:</p>
   <ul>
-    <li>your <strong>name</strong> and <strong>email address</strong>, and your Google account identifier</li>
+    <li>your <strong>name</strong> and <strong>email address</strong>, and your account identifier</li>
   </ul>
-  <p>This information is used <strong>only</strong> to identify your account inside the app. It is <strong>never sold, never shared with third parties for marketing, and never used for advertising</strong>. We do not receive or store your Google password.</p>
+  <p>This information is used <strong>only</strong> to identify your account inside the app. It is <strong>never sold, never shared with third parties for marketing, and never used for advertising</strong>. We never see or store your password — sign-in is handled entirely by Google / Firebase Authentication.</p>
   <p>The app also has:</p>
   <ul>
     <li><strong>No analytics.</strong> The app contains no analytics or tracking tools.</li>
@@ -47,41 +47,50 @@
   <ul>
     <li>Your backtesting <strong>sessions</strong> (symbol, dates, starting balance, replay position, practice trades and their results)</li>
     <li>Your <strong>notebook</strong> journal entries</li>
-    <li>Your app settings (for example theme and favourite timeframes)</li>
+    <li>Your app settings (for example chart preferences and favourite timeframes)</li>
     <li>A cached copy of downloaded market history, so charts open faster</li>
   </ul>
-  <p>This data is never transmitted to us or to anyone else — signing in unlocks the work features, it does <strong>not</strong> upload your sessions, trades or notes anywhere. If you uninstall the app, this data is deleted with it. You can also clear it at any time from your phone's app settings.</p>
+  <p>Signing in does <strong>not</strong> upload your sessions, trades or notes anywhere — they stay on your device. The one exception is <strong>Community</strong>, described in the next section: if you use Community, the things you post or share there are stored online so other members can see them. If you uninstall the app, the data on your device is deleted with it. You can also clear it at any time from your phone's app settings.</p>
 
-  <h2>3. Deleting your account</h2>
+  <h2>3. Community data (stored online, in Google Firestore)</h2>
+  <p>Community is the members' area of the app — groups, posts, messages and shared results. It only works for signed-in members, and what you put there is stored in <strong>Google Firestore</strong> (part of Google Firebase) so that other members can see it. This includes:</p>
+  <ul>
+    <li>Your <strong>Community profile</strong>: your display name, your profile picture (if you set one) and your <strong>Ziva ID</strong> — a short code other members can use to find and add you</li>
+    <li>The <strong>groups</strong> you create or join, and your membership of them</li>
+    <li>Your <strong>posts and messages</strong> in groups and private chats, including <strong>pictures</strong> and <strong>voice notes</strong> — these are stored inside the message records themselves</li>
+    <li><strong>Sessions you choose to share</strong> with Community, and your results shown on the leaderboard and Weekly Winners</li>
+  </ul>
+  <p>Other signed-in members can see this Community data — that is how the feature works. Pictures and voice notes are <strong>automatically deleted after 30 days</strong>; written text stays. You can <strong>block</strong> a member you do not want contact with, and <strong>report</strong> content to us from inside the app. Deleting your account removes your account and your Community profile (see the next section).</p>
+
+  <h2>4. Deleting your account</h2>
   <p>If you created an account by signing in, you can delete it at any time:</p>
   <ul>
-    <li><strong>In the app:</strong> Settings → Delete Account — this removes your account and the sign-in information held for it.</li>
+    <li><strong>In the app:</strong> Settings → Delete Account — this removes your account, the sign-in information held for it, and your Community profile.</li>
     <li><strong>Without the app:</strong> email <a href="mailto:contact@zivaapps.online">contact@zivaapps.online</a> from the email address of the account and ask for deletion; we will delete the account and confirm by reply.</li>
   </ul>
   <p>Work stored on your own device (sessions, notes) is removed by uninstalling the app or clearing its storage, as described above.</p>
 
-  <h2>4. Network requests — market data only</h2>
-  <p>To show live prices and to update market history, the app connects to public market-data services, including:</p>
+  <h2>5. Network requests — market data, sign-in and Community</h2>
+  <p>The app connects to the internet for three things:</p>
   <ul>
-    <li><strong>gold-api.com</strong> — live gold, silver, platinum and palladium prices</li>
-    <li><strong>data-api.binance.vision</strong> (Binance public data) — crypto prices and history</li>
-    <li><strong>open.er-api.com</strong> (ExchangeRate-API), <strong>api.frankfurter.dev</strong> and public currency-rate mirrors — exchange rates used to build cross pairs</li>
-    <li><strong>api.nbp.pl</strong> (National Bank of Poland) — public historical gold prices</li>
-    <li><strong>api.exchange.coinbase.com</strong> — crypto market data</li>
+    <li><strong>Live prices:</strong> the app's own market-data service, which carries a broker (MT5) price feed for the app's symbols</li>
+    <li><strong>Market history for sessions:</strong> historical price data originally sourced from <strong>Dukascopy</strong>, served from the app's own data repository</li>
+    <li><strong>Sign-in and Community:</strong> Google Firebase (Authentication and Firestore), as described in sections 1 and 3</li>
   </ul>
-  <p>These requests ask only for market price and history data. They contain no personal information, no device identifiers created by the app, and nothing from your sessions or notebook. As with any internet request, the receiving service can see a standard technical request (such as your IP address) — that is handled under that service's own privacy policy.</p>
+  <p>The market-data requests ask only for price and history data. They contain no personal information, no device identifiers created by the app, and nothing from your sessions or notebook. As with any internet request, the receiving service can see a standard technical request (such as your IP address) — that is handled under that service's own privacy policy.</p>
 
-  <h2>5. Virtual trades only</h2>
+  <h2>6. Virtual trades only</h2>
   <p>All trades inside Ziva Backtesting are <strong>virtual practice trades</strong> on historical data. The app has no brokerage connection, takes no deposits, and moves no real money. Nothing you do in the app can create a real financial transaction.</p>
 
-  <h2>6. Children</h2>
+  <h2>7. Children</h2>
   <p>Ziva Backtesting is a trading-practice and education app intended for adults (18+). It is not directed at children.</p>
 
-  <h2>7. Changes to this policy</h2>
-  <p>If a future version of the app changes any of the above (for example, if ads are added, or accounts gain cloud sync), this policy will be updated first, the effective date above will change, and the app's Play Store data-safety section will be updated to match.</p>
+  <h2>8. Changes to this policy</h2>
+  <p>If a future version of the app changes any of the above (for example, if ads are added), this policy will be updated first, the effective date above will change, and the app's Play Store data-safety section will be updated to match.</p>
 
-  <h2>8. Contact</h2>
+  <h2>9. Contact</h2>
   <p>Questions about this policy: <a href="mailto:contact@zivaapps.online">contact@zivaapps.online</a><br>
+  If you use the app's Contact or Report a problem form, the name, email address and message you write are sent to us so we can read and reply to them.<br>
   Developer: ZivaApps — <a href="https://zivaapps.online">https://zivaapps.online</a></p>
 </div>
 </body>
