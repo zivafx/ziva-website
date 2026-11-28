@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /data/
+Disallow: /tradingview-verification/
+
+Sitemap: https://zivaapps.online/sitemap.xml
