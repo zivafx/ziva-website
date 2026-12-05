@@ -1,0 +1,54 @@
+# Fortnightly Sessions-warehouse update (every 2 weeks).
+# Runs on the 1st and 15th of each month at 02:00 UTC — that is the
+# owner's standing decision (2026-12-01): Sessions history is fetched
+# once every TWO weeks; a 2-week gap in backtest history does not matter.
+# The job ADDS new Dukascopy history alongside the old data in the
+# private R2 bucket — it NEVER deletes anything.
+#
+# Required repo secrets (Settings -> Secrets and variables -> Actions):
+#   ZIVA_WAREHOUSE_URL            e.g. https://ziva-warehouse.syedmujtaba3000.workers.dev
+#   ZIVA_WAREHOUSE_UPLOAD_SECRET  the Worker upload secret (same value as
+#                                 the UPLOAD_SECRET Worker secret)
+# The script lives at .github/scripts/fetch-new.py in this repo.
+name: Fetch Sessions data (fortnightly)
+
+on:
+  schedule:
+    - cron: "0 2 1,15 * *"   # 1st + 15th, 02:00 UTC — every ~2 weeks
+  workflow_dispatch:         # manual run button (for the first test run)
+
+concurrency:
+  group: sessions-warehouse-fetch
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Check out repo (for the fetch script)
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install fetcher
+        run: |
+          python -m pip install --quiet --upgrade pip
+          python -m pip install --quiet dukascopy-downloader pandas pyarrow
+
+      - name: Fetch new Dukascopy history + upload to R2
+        env:
+          ZIVA_WAREHOUSE_URL: ${{ secrets.ZIVA_WAREHOUSE_URL }}
+          ZIVA_WAREHOUSE_SECRET_FILE: ${{ github.workspace }}/.upload-secret
+          ZIVA_TICK_DIR: ${{ github.workspace }}/tick-data
+        run: |
+          printf '%s' '${{ secrets.ZIVA_WAREHOUSE_UPLOAD_SECRET }}' > .upload-secret
+          python3 .github/scripts/fetch-new.py
+          rm -f .upload-secret
+
+      - name: Report
+        if: always()
+        run: echo "See the step log above for uploaded files or errors."
